@@ -1,0 +1,16 @@
+{
+  "source_category_to_system": {
+    "api-gateway": "API Gateway",
+    "auth-service": "Auth Service",
+    "cart-service": "Cart Service",
+    "pricing-service": "Pricing Service",
+    "checkout-service": "Checkout Service",
+    "inventory-service": "Inventory Service",
+    "inventory-db": "Inventory Database",
+    "payment-service": "Payment Service",
+    "notification-service": "Notification Service",
+    "logging-service": "Logging Service",
+    "metrics-service": "Metrics Service",
+    "recommendation-service": "Recommendation Service"
+  }
+}

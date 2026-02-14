@@ -1,0 +1,113 @@
+
+{
+    "error_log_sequence": [
+    {
+      "index": 19,
+      "timestamp": "2025-06-01T14:20:00.080Z",
+      "level": "ERROR",
+      "source_category": "inventory-db",
+      "message": "Deadlock detected while locking row for sku=SKU-XYZ-L; transaction aborted",
+      "trace_id": "t-5001",
+      "span_id": "inv-db-1",
+      "extras": {
+        "error_type": "DBDeadlock",
+        "sql_state": "40P01",
+        "sku": "SKU-XYZ-L"
+      }
+    },
+    {
+      "index": 20,
+      "timestamp": "2025-06-01T14:20:00.084Z",
+      "level": "ERROR",
+      "source_category": "inventory-service",
+      "message": "Failed to reserve stock due to DBDeadlock from inventory-db",
+      "trace_id": "t-5001",
+      "span_id": "inv-1",
+      "extras": {
+        "downstream": "inventory-db",
+        "error_type": "DBDeadlock",
+        "retryable": true
+      }
+    },
+    {
+      "index": 23,
+      "timestamp": "2025-06-01T14:20:00.101Z",
+      "level": "ERROR",
+      "source_category": "inventory-db",
+      "message": "Deadlock detected again on sku=SKU-XYZ-L during retry",
+      "trace_id": "t-5001",
+      "span_id": "inv-db-2",
+      "extras": {
+        "error_type": "DBDeadlock",
+        "sql_state": "40P01",
+        "sku": "SKU-XYZ-L",
+        "attempt": 1
+      }
+    },
+    {
+      "index": 24,
+      "timestamp": "2025-06-01T14:20:00.106Z",
+      "level": "ERROR",
+      "source_category": "inventory-service",
+      "message": "reserveStock retry attempt=1 failed with DBDeadlock",
+      "trace_id": "t-5001",
+      "span_id": "inv-1",
+      "extras": {
+        "error_type": "DBDeadlock",
+        "attempt": 1
+      }
+    },
+    {
+      "index": 25,
+      "timestamp": "2025-06-01T14:20:00.110Z",
+      "level": "ERROR",
+      "source_category": "inventory-service",
+      "message": "Giving up on reserveStock after DBDeadlock, returning HTTP 500 to checkout-service",
+      "trace_id": "t-5001",
+      "span_id": "inv-1",
+      "extras": {
+        "http_status": 500
+      }
+    },
+    {
+      "index": 26,
+      "timestamp": "2025-06-01T14:20:00.114Z",
+      "level": "ERROR",
+      "source_category": "checkout-service",
+      "message": "Inventory reservation failed: downstream inventory-service HTTP 500, error_type=DBDeadlock",
+      "trace_id": "t-5001",
+      "span_id": "co-1",
+      "extras": {
+        "downstream": "inventory-service",
+        "error_type": "DBDeadlock"
+      }
+    },
+    {
+      "index": 29,
+      "timestamp": "2025-06-01T14:20:00.126Z",
+      "level": "ERROR",
+      "source_category": "checkout-service",
+      "message": "Checkout failed for order_id=50001, returning 502 Bad Gateway to api-gateway",
+      "trace_id": "t-5001",
+      "span_id": "co-1",
+      "extras": {
+        "http_status": 502,
+        "order_id": 50001
+      }
+    },
+    {
+      "index": 31,
+      "timestamp": "2025-06-01T14:20:00.134Z",
+      "level": "ERROR",
+      "source_category": "api-gateway",
+      "message": "Sending HTTP 500 to client for POST /checkout correlated with order_id=50001",
+      "trace_id": "t-5001",
+      "span_id": "g-req",
+      "extras": {
+        "http_status": 500,
+        "path": "/checkout",
+        "order_id": 50001
+      }
+    }
+  ]
+}

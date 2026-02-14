@@ -1,0 +1,497 @@
+{
+  "full_log_sequence": [
+    {
+      "index": 0,
+      "timestamp": "2025-06-01T14:20:00.001Z",
+      "level": "INFO",
+      "source_category": "api-gateway",
+      "message": "Received POST /checkout for user_id=101 order_id=50001",
+      "trace_id": "t-5001",
+      "span_id": "g-req",
+      "extras": {
+        "http_method": "POST",
+        "path": "/checkout",
+        "user_id": 101,
+        "order_id": 50001
+      }
+    },
+    {
+      "index": 1,
+      "timestamp": "2025-06-01T14:20:00.005Z",
+      "level": "DEBUG",
+      "source_category": "api-gateway",
+      "message": "Parsed headers and correlation id",
+      "trace_id": "t-5001",
+      "span_id": "g-req",
+      "extras": {
+        "correlation_id": "corr-9f3c7e",
+        "user_agent": "Chrome/126.0"
+      }
+    },
+    {
+      "index": 2,
+      "timestamp": "2025-06-01T14:20:00.010Z",
+      "level": "INFO",
+      "source_category": "api-gateway",
+      "message": "Calling auth-service /validate-token",
+      "trace_id": "t-5001",
+      "span_id": "g-auth",
+      "extras": {
+        "downstream": "auth-service"
+      }
+    },
+    {
+      "index": 3,
+      "timestamp": "2025-06-01T14:20:00.015Z",
+      "level": "INFO",
+      "source_category": "auth-service",
+      "message": "Starting token validation",
+      "trace_id": "t-5001",
+      "span_id": "a-1",
+      "extras": {
+        "token_alg": "RS256"
+      }
+    },
+    {
+      "index": 4,
+      "timestamp": "2025-06-01T14:20:00.018Z",
+      "level": "DEBUG",
+      "source_category": "auth-service",
+      "message": "Decoded JWT successfully",
+      "trace_id": "t-5001",
+      "span_id": "a-1",
+      "extras": {
+        "subject": "user-101",
+        "scopes": ["checkout", "profile"]
+      }
+    },
+    {
+      "index": 5,
+      "timestamp": "2025-06-01T14:20:00.022Z",
+      "level": "INFO",
+      "source_category": "auth-service",
+      "message": "Token valid, returning 200 to api-gateway",
+      "trace_id": "t-5001",
+      "span_id": "a-1",
+      "extras": {
+        "http_status": 200
+      }
+    },
+    {
+      "index": 6,
+      "timestamp": "2025-06-01T14:20:00.026Z",
+      "level": "INFO",
+      "source_category": "api-gateway",
+      "message": "Auth successful, fetching cart summary",
+      "trace_id": "t-5001",
+      "span_id": "g-cart",
+      "extras": {
+        "downstream": "cart-service"
+      }
+    },
+    {
+      "index": 7,
+      "timestamp": "2025-06-01T14:20:00.030Z",
+      "level": "INFO",
+      "source_category": "cart-service",
+      "message": "Loading cart items for user_id=101",
+      "trace_id": "t-5001",
+      "span_id": "c-1",
+      "extras": {
+        "user_id": 101
+      }
+    },
+    {
+      "index": 8,
+      "timestamp": "2025-06-01T14:20:00.034Z",
+      "level": "DEBUG",
+      "source_category": "pricing-service",
+      "message": "Fetching prices and promotions for 2 SKUs",
+      "trace_id": "t-5001",
+      "span_id": "p-1",
+      "extras": {
+        "skus": ["SKU-ABC-M", "SKU-XYZ-L"]
+      }
+    },
+    {
+      "index": 9,
+      "timestamp": "2025-06-01T14:20:00.038Z",
+      "level": "INFO",
+      "source_category": "pricing-service",
+      "message": "Computed cart totals",
+      "trace_id": "t-5001",
+      "span_id": "p-1",
+      "extras": {
+        "subtotal": 1299,
+        "currency": "INR",
+        "discount": 100
+      }
+    },
+    {
+      "index": 10,
+      "timestamp": "2025-06-01T14:20:00.042Z",
+      "level": "INFO",
+      "source_category": "cart-service",
+      "message": "Cart summary prepared",
+      "trace_id": "t-5001",
+      "span_id": "c-1",
+      "extras": {
+        "items_count": 2,
+        "subtotal": 1299
+      }
+    },
+    {
+      "index": 11,
+      "timestamp": "2025-06-01T14:20:00.046Z",
+      "level": "INFO",
+      "source_category": "api-gateway",
+      "message": "User clicked Place Order, routing to checkout-service",
+      "trace_id": "t-5001",
+      "span_id": "g-checkout",
+      "extras": {
+        "downstream": "checkout-service",
+        "order_id": 50001
+      }
+    },
+    {
+      "index": 12,
+      "timestamp": "2025-06-01T14:20:00.050Z",
+      "level": "INFO",
+      "source_category": "checkout-service",
+      "message": "Starting checkout for order_id=50001 user_id=101",
+      "trace_id": "t-5001",
+      "span_id": "co-1",
+      "extras": {
+        "order_id": 50001,
+        "user_id": 101
+      }
+    },
+    {
+      "index": 13,
+      "timestamp": "2025-06-01T14:20:00.054Z",
+      "level": "DEBUG",
+      "source_category": "checkout-service",
+      "message": "Validating cart state and shipping address",
+      "trace_id": "t-5001",
+      "span_id": "co-1",
+      "extras": {
+        "has_shipping_address": true
+      }
+    },
+    {
+      "index": 14,
+      "timestamp": "2025-06-01T14:20:00.058Z",
+      "level": "INFO",
+      "source_category": "checkout-service",
+      "message": "Pre-checks passed, reserving inventory",
+      "trace_id": "t-5001",
+      "span_id": "co-1",
+      "extras": {
+        "reserve_items": [
+          { "sku": "SKU-ABC-M", "qty": 1 },
+          { "sku": "SKU-XYZ-L", "qty": 1 }
+        ]
+      }
+    },
+    {
+      "index": 15,
+      "timestamp": "2025-06-01T14:20:00.062Z",
+      "level": "INFO",
+      "source_category": "inventory-service",
+      "message": "reserveStock called for 2 items",
+      "trace_id": "t-5001",
+      "span_id": "inv-1",
+      "extras": {
+        "items": [
+          { "sku": "SKU-ABC-M", "qty": 1 },
+          { "sku": "SKU-XYZ-L", "qty": 1 }
+        ]
+      }
+    },
+    {
+      "index": 16,
+      "timestamp": "2025-06-01T14:20:00.066Z",
+      "level": "DEBUG",
+      "source_category": "inventory-service",
+      "message": "Checking stock cache for requested SKUs",
+      "trace_id": "t-5001",
+      "span_id": "inv-1",
+      "extras": {
+        "cache_hit_SKU-ABC-M": true,
+        "cache_hit_SKU-XYZ-L": false
+      }
+    },
+    {
+      "index": 17,
+      "timestamp": "2025-06-01T14:20:00.070Z",
+      "level": "WARN",
+      "source_category": "inventory-service",
+      "message": "Cache miss for sku=SKU-XYZ-L, falling back to DB",
+      "trace_id": "t-5001",
+      "span_id": "inv-1",
+      "extras": {
+        "sku": "SKU-XYZ-L"
+      }
+    },
+    {
+      "index": 18,
+      "timestamp": "2025-06-01T14:20:00.074Z",
+      "level": "INFO",
+      "source_category": "inventory-db",
+      "message": "Executing SELECT ... FOR UPDATE on inventory rows",
+      "trace_id": "t-5001",
+      "span_id": "inv-db-1",
+      "extras": {
+        "skus": ["SKU-ABC-M", "SKU-XYZ-L"]
+      }
+    },
+    {
+      "index": 19,
+      "timestamp": "2025-06-01T14:20:00.080Z",
+      "level": "ERROR",
+      "source_category": "inventory-db",
+      "message": "Deadlock detected while locking row for sku=SKU-XYZ-L; transaction aborted",
+      "trace_id": "t-5001",
+      "span_id": "inv-db-1",
+      "extras": {
+        "error_type": "DBDeadlock",
+        "sql_state": "40P01",
+        "sku": "SKU-XYZ-L"
+      }
+    },
+    {
+      "index": 20,
+      "timestamp": "2025-06-01T14:20:00.084Z",
+      "level": "ERROR",
+      "source_category": "inventory-service",
+      "message": "Failed to reserve stock due to DBDeadlock from inventory-db",
+      "trace_id": "t-5001",
+      "span_id": "inv-1",
+      "extras": {
+        "downstream": "inventory-db",
+        "error_type": "DBDeadlock",
+        "retryable": true
+      }
+    },
+    {
+      "index": 21,
+      "timestamp": "2025-06-01T14:20:00.088Z",
+      "level": "WARN",
+      "source_category": "inventory-service",
+      "message": "Scheduling reserveStock retry attempt=1 after DBDeadlock",
+      "trace_id": "t-5001",
+      "span_id": "inv-1",
+      "extras": {
+        "attempt": 1
+      }
+    },
+    {
+      "index": 22,
+      "timestamp": "2025-06-01T14:20:00.094Z",
+      "level": "INFO",
+      "source_category": "inventory-db",
+      "message": "Retrying SELECT ... FOR UPDATE on inventory rows",
+      "trace_id": "t-5001",
+      "span_id": "inv-db-2",
+      "extras": {
+        "skus": ["SKU-ABC-M", "SKU-XYZ-L"],
+        "attempt": 1
+      }
+    },
+    {
+      "index": 23,
+      "timestamp": "2025-06-01T14:20:00.101Z",
+      "level": "ERROR",
+      "source_category": "inventory-db",
+      "message": "Deadlock detected again on sku=SKU-XYZ-L during retry",
+      "trace_id": "t-5001",
+      "span_id": "inv-db-2",
+      "extras": {
+        "error_type": "DBDeadlock",
+        "sql_state": "40P01",
+        "sku": "SKU-XYZ-L",
+        "attempt": 1
+      }
+    },
+    {
+      "index": 24,
+      "timestamp": "2025-06-01T14:20:00.106Z",
+      "level": "ERROR",
+      "source_category": "inventory-service",
+      "message": "reserveStock retry attempt=1 failed with DBDeadlock",
+      "trace_id": "t-5001",
+      "span_id": "inv-1",
+      "extras": {
+        "error_type": "DBDeadlock",
+        "attempt": 1
+      }
+    },
+    {
+      "index": 25,
+      "timestamp": "2025-06-01T14:20:00.110Z",
+      "level": "ERROR",
+      "source_category": "inventory-service",
+      "message": "Giving up on reserveStock after DBDeadlock, returning HTTP 500 to checkout-service",
+      "trace_id": "t-5001",
+      "span_id": "inv-1",
+      "extras": {
+        "http_status": 500
+      }
+    },
+    {
+      "index": 26,
+      "timestamp": "2025-06-01T14:20:00.114Z",
+      "level": "ERROR",
+      "source_category": "checkout-service",
+      "message": "Inventory reservation failed: downstream inventory-service HTTP 500, error_type=DBDeadlock",
+      "trace_id": "t-5001",
+      "span_id": "co-1",
+      "extras": {
+        "downstream": "inventory-service",
+        "error_type": "DBDeadlock"
+      }
+    },
+    {
+      "index": 27,
+      "timestamp": "2025-06-01T14:20:00.118Z",
+      "level": "WARN",
+      "source_category": "checkout-service",
+      "message": "Rolling back checkout transaction for order_id=50001 due to inventory failure",
+      "trace_id": "t-5001",
+      "span_id": "co-1",
+      "extras": {
+        "order_id": 50001
+      }
+    },
+    {
+      "index": 28,
+      "timestamp": "2025-06-01T14:20:00.122Z",
+      "level": "INFO",
+      "source_category": "payment-service",
+      "message": "Skipping payment charge because order status=FAILED_PRE_COMMIT",
+      "trace_id": "t-5001",
+      "span_id": "pay-1",
+      "extras": {
+        "order_id": 50001,
+        "status": "FAILED_PRE_COMMIT"
+      }
+    },
+    {
+      "index": 29,
+      "timestamp": "2025-06-01T14:20:00.126Z",
+      "level": "ERROR",
+      "source_category": "checkout-service",
+      "message": "Checkout failed for order_id=50001, returning 502 Bad Gateway to api-gateway",
+      "trace_id": "t-5001",
+      "span_id": "co-1",
+      "extras": {
+        "http_status": 502,
+        "order_id": 50001
+      }
+    },
+    {
+      "index": 30,
+      "timestamp": "2025-06-01T14:20:00.130Z",
+      "level": "WARN",
+      "source_category": "api-gateway",
+      "message": "Downstream checkout-service responded 502, mapping to 500 for client",
+      "trace_id": "t-5001",
+      "span_id": "g-checkout",
+      "extras": {
+        "downstream": "checkout-service",
+        "downstream_status": 502
+      }
+    },
+    {
+      "index": 31,
+      "timestamp": "2025-06-01T14:20:00.134Z",
+      "level": "ERROR",
+      "source_category": "api-gateway",
+      "message": "Sending HTTP 500 to client for POST /checkout correlated with order_id=50001",
+      "trace_id": "t-5001",
+      "span_id": "g-req",
+      "extras": {
+        "http_status": 500,
+        "path": "/checkout",
+        "order_id": 50001
+      }
+    },
+    {
+      "index": 32,
+      "timestamp": "2025-06-01T14:20:00.138Z",
+      "level": "INFO",
+      "source_category": "notification-service",
+      "message": "Skipping order confirmation email because order status=FAILED",
+      "trace_id": "t-5001",
+      "span_id": "n-1",
+      "extras": {
+        "order_id": 50001,
+        "status": "FAILED"
+      }
+    },
+    {
+      "index": 33,
+      "timestamp": "2025-06-01T14:20:00.142Z",
+      "level": "INFO",
+      "source_category": "logging-service",
+      "message": "Request trace completed",
+      "trace_id": "t-5001",
+      "span_id": "log-1",
+      "extras": {
+        "correlation_id": "corr-9f3c7e",
+        "duration_ms": 141
+      }
+    },
+    {
+      "index": 34,
+      "timestamp": "2025-06-01T14:20:00.146Z",
+      "level": "INFO",
+      "source_category": "metrics-service",
+      "message": "Incremented metric checkout_failed_total for API checkout",
+      "trace_id": "t-5001",
+      "span_id": "m-1",
+      "extras": {
+        "metric": "checkout_failed_total",
+        "reason": "inventory_db_deadlock"
+      }
+    },
+    {
+      "index": 35,
+      "timestamp": "2025-06-01T14:20:00.150Z",
+      "level": "WARN",
+      "source_category": "recommendation-service",
+      "message": "Timeout calling recommendations model, falling back to default list",
+      "trace_id": "t-5001",
+      "span_id": "r-1",
+      "extras": {
+        "timeout_ms": 120,
+        "fallback": "default-list"
+      }
+    },
+    {
+      "index": 36,
+      "timestamp": "2025-06-01T14:20:00.154Z",
+      "level": "INFO",
+      "source_category": "recommendation-service",
+      "message": "Returned default recommendations",
+      "trace_id": "t-5001",
+      "span_id": "r-1",
+      "extras": {
+        "items_count": 5
+      }
+    },
+    {
+      "index": 37,
+      "timestamp": "2025-06-01T14:20:00.158Z",
+      "level": "INFO",
+      "source_category": "api-gateway",
+      "message": "Response body sent to client for POST /checkout",
+      "trace_id": "t-5001",
+      "span_id": "g-req",
+      "extras": {
+        "http_status": 500,
+        "content_length": 220
+      }
+    }
+  ]
+}
