@@ -72,17 +72,93 @@ def run_analysis(
 
 
 def _save_report(report: IncidentReport, output_dir: Path) -> Path:
-    """Write the report to a timestamped JSON file and return its path."""
+    """Write the report to a timestamped JSON file and markdown summary, return JSON path."""
     output_dir.mkdir(parents=True, exist_ok=True)
 
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    filename = f"incident_report_{timestamp}.json"
-    out_path = output_dir / filename
-
-    out_path.write_text(
+    
+    # Save JSON report
+    json_filename = f"incident_report_{timestamp}.json"
+    json_path = output_dir / json_filename
+    json_path.write_text(
         json.dumps(report.model_dump(mode="json"), indent=2, ensure_ascii=False),
         encoding="utf-8",
     )
+    logger.info("Report saved to %s", json_path)
+    
+    # Save Markdown summary
+    md_filename = f"incident_report_{timestamp}.md"
+    md_path = output_dir / md_filename
+    md_content = _generate_markdown_summary(report)
+    md_path.write_text(md_content, encoding="utf-8")
+    logger.info("Summary saved to %s", md_path)
+    
+    return json_path
 
-    logger.info("Report saved to %s", out_path)
-    return out_path
+
+def _generate_markdown_summary(report: IncidentReport) -> str:
+    """Generate a formatted markdown summary from the incident report."""
+    lines = [
+        "# Incident Report Summary",
+        "",
+        "## Overview",
+        "",
+        f"**Root Cause System:** {report.root_cause_system}",
+        f"**Source Category:** {report.root_cause_source_category}",
+        f"**Root Cause Event Index:** {report.root_cause_event_index}",
+        f"**Confidence:** {report.confidence}",
+        f"**Recommended Owner Team:** {report.recommended_owner_team}",
+        "",
+        "## Incident Details",
+        "",
+        f"**Summary:** {report.incident_summary}",
+        "",
+        f"**User Impact:** {report.user_impact}",
+        "",
+        f"**Fix Direction:** {report.fix_direction}",
+        "",
+        "## Root Cause Log Excerpt",
+        "",
+        f"```",
+        f"{report.root_cause_log_excerpt}",
+        f"```",
+        "",
+    ]
+    
+    # Add secondary candidates if any
+    if report.secondary_candidate_systems:
+        lines.extend([
+            "## Secondary Candidate Systems",
+            "",
+        ])
+        for candidate in report.secondary_candidate_systems:
+            lines.extend([
+                f"### {candidate.system}",
+                f"- **Source Category:** {candidate.source_category}",
+                f"- **Confidence:** {candidate.confidence}",
+                f"- **Reason:** {candidate.reason}",
+                "",
+            ])
+    
+    # Add timeline
+    lines.extend([
+        "## Timeline",
+        "",
+    ])
+    for event in report.timeline:
+        lines.append(
+            f"**[{event.index}]** `{event.timestamp}` - **{event.system}** ({event.source_category}) "
+            f"- {event.level} - *{event.role}*"
+        )
+        lines.append(f"  - {event.note}")
+        lines.append("")
+    
+    # Add reasoning
+    lines.extend([
+        "## Reasoning",
+        "",
+        report.reasoning,
+        "",
+    ])
+    
+    return "\n".join(lines)

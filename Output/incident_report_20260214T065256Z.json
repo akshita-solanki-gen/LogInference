@@ -1,0 +1,78 @@
+{
+  "root_cause_system": "Inventory Database",
+  "root_cause_source_category": "inventory-db",
+  "root_cause_event_index": 19,
+  "root_cause_log_excerpt": "Deadlock detected while locking row for sku=SKU-XYZ-L; transaction aborted",
+  "secondary_candidate_systems": [],
+  "incident_summary": "A database deadlock in the Inventory Database occurred while attempting to lock inventory rows during checkout. The deadlock persisted through a retry attempt, causing the inventory reservation to fail completely.",
+  "user_impact": "The user's checkout process for order_id=50001 failed with a HTTP 500 error. The order was not placed and no payment was processed due to the inventory reservation failure.",
+  "timeline": [
+    {
+      "index": 17,
+      "timestamp": "2025-06-01T14:20:00.070Z",
+      "source_category": "inventory-service",
+      "system": "Inventory Service",
+      "level": "WARN",
+      "role": "propagation",
+      "note": "Cache miss for SKU-XYZ-L triggered a database lookup"
+    },
+    {
+      "index": 18,
+      "timestamp": "2025-06-01T14:20:00.074Z",
+      "source_category": "inventory-db",
+      "system": "Inventory Database",
+      "level": "INFO",
+      "role": "propagation",
+      "note": "Database attempting to lock inventory rows for update"
+    },
+    {
+      "index": 19,
+      "timestamp": "2025-06-01T14:20:00.080Z",
+      "source_category": "inventory-db",
+      "system": "Inventory Database",
+      "level": "ERROR",
+      "role": "root_cause",
+      "note": "Database deadlock detected while trying to lock row for SKU-XYZ-L"
+    },
+    {
+      "index": 20,
+      "timestamp": "2025-06-01T14:20:00.084Z",
+      "source_category": "inventory-service",
+      "system": "Inventory Service",
+      "level": "ERROR",
+      "role": "propagation",
+      "note": "Inventory Service received deadlock error from database"
+    },
+    {
+      "index": 23,
+      "timestamp": "2025-06-01T14:20:00.101Z",
+      "source_category": "inventory-db",
+      "system": "Inventory Database",
+      "level": "ERROR",
+      "role": "propagation",
+      "note": "Second deadlock occurred during retry attempt"
+    },
+    {
+      "index": 25,
+      "timestamp": "2025-06-01T14:20:00.110Z",
+      "source_category": "inventory-service",
+      "system": "Inventory Service",
+      "level": "ERROR",
+      "role": "propagation",
+      "note": "Inventory Service gave up after retry failure"
+    },
+    {
+      "index": 31,
+      "timestamp": "2025-06-01T14:20:00.134Z",
+      "source_category": "api-gateway",
+      "system": "API Gateway",
+      "level": "ERROR",
+      "role": "propagation",
+      "note": "Final error returned to user as HTTP 500"
+    }
+  ],
+  "recommended_owner_team": "Inventory Database",
+  "fix_direction": "Investigate concurrent transaction patterns in the inventory database that are causing deadlocks on SKU-XYZ-L. Consider reviewing the database's lock escalation settings or optimizing the SELECT FOR UPDATE query pattern.",
+  "confidence": 0.9,
+  "reasoning": "The earliest error in the sequence is a database deadlock in inventory-db at index 19. This is a clear internal database failure, not a downstream dependency issue. The error persisted through a retry attempt with the same SKU, indicating a systemic issue with how the database handles concurrent inventory locks. All subsequent errors are propagations of this initial failure through the service chain."
+}
