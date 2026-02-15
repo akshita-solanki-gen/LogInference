@@ -1,0 +1,6 @@
+{
+  "error_message": "Root cause: DBDeadlock in inventory-db while locking row for sku=SKU-XYZ-L (sql_state=40P01). Error propagation: inventory-db (DBDeadlock) -> inventory-service (HTTP 500) -> checkout-service (HTTP 502) -> api-gateway (HTTP 500). Persistent issue with 1 retry attempt also failing with same error. Trace_id=t-5001, order_id=50001, user_id=101. User was attempting to checkout order #50001 containing 2 items (SKU-ABC-M, SKU-XYZ-L) after successful authentication and cart load. Related to NGMP-47918 (P2): Try now nba alert redirection leads to error.",
+  "repository": "inventory-db",
+  "file_context": null,
+  "create_pr": true
+}

@@ -12,6 +12,7 @@ import sys
 from datetime import datetime, timezone
 
 from src.analyzer import run
+from src.api_client import post_fix_request
 from src.config import Settings
 
 
@@ -51,6 +52,12 @@ def main() -> None:
     # Also print to stdout
     print(json.dumps(result.model_dump(), indent=2))
     logger.info("Analysis written to %s", output_path)
+
+    # Post result to fix-error service
+    logger.info("[Post] Sending analysis result to fix-error service")
+    api_response = post_fix_request(settings.fix_service_url, result.model_dump())
+    logger.info("[Post] Service responded with status: %s", api_response.get("status"))
+    print(json.dumps(api_response, indent=2))
 
 
 if __name__ == "__main__":

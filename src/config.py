@@ -30,6 +30,9 @@ class Settings(BaseModel):
     llm_max_tokens: int = 4096
     llm_timeout_seconds: int = 120
 
+    # -- Fix Service --
+    fix_service_url: str = "http://localhost:8000"
+
     # -- Paths --
     general_logs_path: Path = BASE_DIR / "Logs" / "general.json"
     error_logs_path: Path = BASE_DIR / "Logs" / "error.json"
@@ -50,4 +53,5 @@ class Settings(BaseModel):
             llm_temperature=float(os.getenv("LLM_TEMPERATURE", "0.3")),
             llm_max_tokens=int(os.getenv("LLM_MAX_TOKENS", "4096")),
             llm_timeout_seconds=int(os.getenv("LLM_TIMEOUT_SECONDS", "120")),
+            fix_service_url=os.getenv("FIX_SERVICE_URL", "http://localhost:8000"),
         )

@@ -1,0 +1,6 @@
+{
+  "error_message": "DBDeadlock in inventory-db (sql_state=40P01) on SKU-XYZ-L caused checkout failure. Error propagation: inventory-db (DBDeadlock) -> inventory-service (HTTP 500) -> checkout-service (HTTP 502) -> api-gateway (HTTP 500). Two attempts to lock inventory row failed with same deadlock error. Trace ID: t-5001, Order ID: 50001, User ID: 101. User was attempting to checkout order #50001 containing 2 items (SKU-ABC-M, SKU-XYZ-L) after successful authentication and cart load. Related to JIRA NGMP-47918 (P2): Try now NBA alert redirection leads to error.",
+  "repository": "inventory-db",
+  "file_context": null,
+  "create_pr": true
+}
