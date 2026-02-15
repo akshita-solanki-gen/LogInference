@@ -65,6 +65,15 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Path to source-category-to-system mapping (default: Context/source-category.json)",
     )
 
+    # --- Jira enrichment ------------------------------------------------------
+    parser.add_argument(
+        "--jira-id",
+        type=str,
+        default=None,
+        metavar="PROJ-1234",
+        help="Jira issue key whose title and description will be included as analysis context",
+    )
+
     # --- LLM overrides -------------------------------------------------------
     parser.add_argument(
         "--model",
@@ -149,6 +158,7 @@ def main() -> None:
             full_logs_path=args.full_logs,
             error_logs_path=args.error_logs,
             source_category_path=args.source_map,
+            jira_issue_key=args.jira_id,
         )
     except FileNotFoundError as exc:
         logging.error("Missing input file: %s", exc)

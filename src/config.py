@@ -74,8 +74,51 @@ class LLMConfig:
 
 
 @dataclass(frozen=True)
+class JiraEnvConfig:
+    """Jira connection settings read from environment variables.
+
+    Environment variables
+    ---------------------
+    JIRA_BASE_URL : str
+        Base URL of your Jira instance (e.g. ``https://yourorg.atlassian.net``).
+    JIRA_EMAIL : str, optional
+        Account email — required for **Jira Cloud** basic-auth.
+    JIRA_API_TOKEN : str
+        API token (Cloud) or Personal Access Token (Server/DC).
+    JIRA_TIMEOUT_SECONDS : int, optional
+        HTTP request timeout (default ``30``).
+    """
+
+    base_url: str = field(
+        default_factory=lambda: os.environ.get("JIRA_BASE_URL", "")
+    )
+    email: str | None = field(
+        default_factory=lambda: os.environ.get("JIRA_EMAIL") or None
+    )
+    api_token: str | None = field(
+        default_factory=lambda: os.environ.get("JIRA_API_TOKEN") or None
+    )
+    timeout_seconds: int = field(
+        default_factory=lambda: int(os.environ.get("JIRA_TIMEOUT_SECONDS", "30"))
+    )
+    ca_bundle: str | None = field(
+        default_factory=lambda: os.environ.get("JIRA_CA_BUNDLE") or None
+    )
+    verify_ssl: bool = field(
+        default_factory=lambda: os.environ.get("JIRA_VERIFY_SSL", "true").lower()
+        not in ("false", "0", "no")
+    )
+
+    @property
+    def is_configured(self) -> bool:
+        """Return ``True`` if minimum credentials are present."""
+        return bool(self.base_url and self.api_token)
+
+
+@dataclass(frozen=True)
 class AppConfig:
     """Top-level application configuration."""
 
     paths: PathConfig = field(default_factory=PathConfig)
     llm: LLMConfig = field(default_factory=LLMConfig)
+    jira: JiraEnvConfig = field(default_factory=JiraEnvConfig)

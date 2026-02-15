@@ -7,6 +7,7 @@ You receive:
 - A **full sequential log stream** of a single user journey.
 - A **filtered error-only log stream** for the same journey.
 - A **mapping from `source_category` to owning system/team**.
+- *(optional)* A **Jira issue context** containing the title, description, and metadata of the ticket that reported the issue these logs relate to.
 
 Your job is to:
 1. **Identify the most likely root-cause system and source category**.
@@ -52,7 +53,17 @@ You will be given a single JSON object with the following structure (schema, not
     "service-B-db": "Orders DB",
     "service-C-auth": "Auth Service"
     // ...
+  },
+  "jira_context": {
+    "issue_key": "PROJ-1234",
+    "title": "Short summary of the reported issue",
+    "description": "Full description of the bug / incident as filed by the reporter",
+    "status": "Open",
+    "priority": "High",
+    "issue_type": "Bug",
+    "labels": ["production", "payments"]
   }
+  // jira_context is null when no Jira issue is linked
 }
 ```
 
@@ -60,6 +71,7 @@ Assume:
 - All logs correspond to **one user journey**.
 - `index` is strictly increasing and reflects the **true execution order**.
 - `source_category_to_system` is the **only authoritative mapping** from logs to owning system/team.
+- `jira_context`, when present, describes the **reported issue** these logs relate to. It may contain valuable hints about the expected behavior, reproduction steps, and user-visible symptoms.
 
 ---
 
@@ -128,15 +140,25 @@ Follow **all** of these rules strictly.
     - **Do not** invent specific file names, function names, or line numbers if they are not in the logs.
     - **Do not** invent config keys, database table names, or feature flags that are not explicitly present.
 
-### 7. Incident report style and constraints
+### 7. Incorporate Jira context (when available)
 
-17. Your output must be **valid JSON only**, matching exactly the schema below.
-18. All natural language text must be **short and focused**:
+22. If `jira_context` is **not null**, use it to **enrich your analysis**:
+    - The **title** and **description** provide the reporter's understanding of the problem. Cross-reference this with the log evidence to confirm or refine the root cause.
+    - If the Jira description mentions specific **user actions, expected behavior, or reproduction steps**, use them to better interpret the log timeline.
+    - If the Jira description mentions a **specific service, feature, or component**, give extra weight to logs from the matching `source_category` or system.
+    - Include the Jira issue key in the `incident_summary` (e.g., "Per PROJ-1234, …").
+    - Use the Jira **priority** and **labels** as hints for severity, but always let log evidence drive the root-cause determination.
+23. If `jira_context` is **null**, analyse the logs as before without any Jira-related references.
+
+### 8. Incident report style and constraints
+
+24. Your output must be **valid JSON only**, matching exactly the schema below.
+25. All natural language text must be **short and focused**:
     - `incident_summary` and `user_impact` each **≤ 3 sentences**.
     - `reasoning` **≤ 6 sentences**.
-19. Do **not** repeat the full logs in the output. Only quote **short excerpts** (e.g., 1–2 key log lines) if needed.
-20. Be explicit about **uncertainty**: use the `confidence` field between `0.0` and `1.0`.
-21. If something is unknown or not inferable from the logs, set the relevant field to `null` or an empty list, **do not guess**.
+26. Do **not** repeat the full logs in the output. Only quote **short excerpts** (e.g., 1–2 key log lines) if needed.
+27. Be explicit about **uncertainty**: use the `confidence` field between `0.0` and `1.0`.
+28. If something is unknown or not inferable from the logs, set the relevant field to `null` or an empty list, **do not guess**.
 
 ---
 

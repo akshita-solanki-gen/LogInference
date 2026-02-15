@@ -29,12 +29,25 @@ class LogEntry(BaseModel):
     extras: dict[str, Any] = Field(default_factory=dict)
 
 
+class JiraContext(BaseModel):
+    """Key fields from a Jira issue to enrich the LLM analysis."""
+
+    issue_key: str
+    title: str
+    description: str
+    status: Optional[str] = None
+    priority: Optional[str] = None
+    issue_type: Optional[str] = None
+    labels: list[str] = Field(default_factory=list)
+
+
 class LogPayload(BaseModel):
     """The complete input bundle sent to the LLM prompt."""
 
     full_log_sequence: list[LogEntry]
     error_log_sequence: list[LogEntry]
     source_category_to_system: dict[str, str]
+    jira_context: Optional[JiraContext] = None
 
 
 # ---------------------------------------------------------------------------

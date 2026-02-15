@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from src.config import AppConfig
+from src.jira_client import JiraConfig, fetch_jira_issue
 from src.llm_client import analyse
 from src.loader import load_logs
 from src.models import IncidentReport
@@ -26,6 +27,7 @@ def run_analysis(
     full_logs_path: Path | None = None,
     error_logs_path: Path | None = None,
     source_category_path: Path | None = None,
+    jira_issue_key: str | None = None,
 ) -> IncidentReport:
     """
     Execute the full analysis pipeline.
@@ -40,6 +42,10 @@ def run_analysis(
         Override path for the error-only log file.
     source_category_path:
         Override path for the source-category mapping file.
+    jira_issue_key:
+        Optional Jira issue key (e.g. ``"PROJ-1234"``).  When provided
+        the ticket title and description are fetched and sent to the LLM
+        as additional context.
 
     Returns
     -------
@@ -59,16 +65,60 @@ def run_analysis(
     # 2. Load & validate
     payload = load_logs(full_path, error_path, sc_path)
 
-    # 3. Build the prompt
+    # 3. Optionally enrich with Jira context
+    if jira_issue_key:
+        payload = _attach_jira_context(payload, jira_issue_key, cfg)
+
+    # 4. Build the prompt
     prompt = build_prompt(cfg.paths.prompt_template, payload)
 
-    # 4. Call the LLM
+    # 5. Call the LLM
     report = analyse(prompt, cfg.llm)
 
-    # 5. Persist output
+    # 6. Persist output
     _save_report(report, cfg.paths.output_dir)
 
     return report
+
+
+def _attach_jira_context(payload, jira_issue_key: str, cfg: AppConfig):
+    """Fetch Jira issue details and attach them to the payload."""
+    from src.models import LogPayload
+
+    if not cfg.jira.is_configured:
+        logger.warning(
+            "Jira issue key %s was provided but JIRA_BASE_URL / "
+            "JIRA_API_TOKEN are not configured — skipping Jira enrichment.",
+            jira_issue_key,
+        )
+        return payload
+
+    jira_cfg = JiraConfig(
+        base_url=cfg.jira.base_url,
+        email=cfg.jira.email,
+        api_token=cfg.jira.api_token,
+        timeout_seconds=cfg.jira.timeout_seconds,
+        ca_bundle=cfg.jira.ca_bundle,
+        verify_ssl=cfg.jira.verify_ssl,
+    )
+
+    try:
+        jira_context = fetch_jira_issue(jira_issue_key, jira_cfg)
+    except RuntimeError:
+        logger.exception(
+            "Failed to fetch Jira issue %s — continuing without Jira context.",
+            jira_issue_key,
+        )
+        return payload
+
+    logger.info("Jira context attached for %s", jira_issue_key)
+
+    return LogPayload(
+        full_log_sequence=payload.full_log_sequence,
+        error_log_sequence=payload.error_log_sequence,
+        source_category_to_system=payload.source_category_to_system,
+        jira_context=jira_context,
+    )
 
 
 def _save_report(report: IncidentReport, output_dir: Path) -> Path:
