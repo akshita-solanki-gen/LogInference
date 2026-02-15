@@ -1,124 +1,53 @@
-"""
-Centralised configuration for the log analyzer.
-
-All tunables live here — loaded from environment variables with sensible
-defaults so the tool works out of the box for local development.
-"""
-
-from __future__ import annotations
-
 import os
-from dataclasses import dataclass, field
 from pathlib import Path
 
 from dotenv import load_dotenv
-
-# Load .env file from project root if present
-load_dotenv(dotenv_path=Path(__file__).resolve().parents[1] / ".env")
+from pydantic import BaseModel
 
 
-def _project_root() -> Path:
-    """Return the repository root (parent of ``src/``)."""
-    return Path(__file__).resolve().parents[1]
+BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-@dataclass(frozen=True)
-class PathConfig:
-    """File-system paths used by the analyzer."""
-
-    project_root: Path = field(default_factory=_project_root)
-
-    @property
-    def prompt_template(self) -> Path:
-        return self.project_root / "Prompt" / "prompt.md"
-
-    @property
-    def default_full_logs(self) -> Path:
-        return self.project_root / "Logs" / "general.json"
-
-    @property
-    def default_error_logs(self) -> Path:
-        return self.project_root / "Logs" / "error.json"
-
-    @property
-    def default_source_category_map(self) -> Path:
-        return self.project_root / "Context" / "source-category.json"
-
-    @property
-    def output_dir(self) -> Path:
-        return self.project_root / "Output"
+def _to_bool(value: str | None, default: bool = True) -> bool:
+    if value is None:
+        return default
+    return value.strip().lower() in {"1", "true", "yes", "on"}
 
 
-@dataclass(frozen=True)
-class LLMConfig:
-    """Settings for the LLM provider (OpenAI-compatible API)."""
+class Settings(BaseModel):
+    """Application configuration loaded from environment variables / .env file."""
 
-    api_key: str = field(
-        default_factory=lambda: os.environ.get("LLM_API_KEY", "")
-    )
-    model: str = field(
-        default_factory=lambda: os.environ.get("LLM_MODEL", "gpt-4o")
-    )
-    base_url: str | None = field(
-        default_factory=lambda: os.environ.get("LLM_BASE_URL") or None
-    )
-    temperature: float = field(
-        default_factory=lambda: float(os.environ.get("LLM_TEMPERATURE", "0.0"))
-    )
-    max_tokens: int = field(
-        default_factory=lambda: int(os.environ.get("LLM_MAX_TOKENS", "4096"))
-    )
-    timeout_seconds: int = field(
-        default_factory=lambda: int(os.environ.get("LLM_TIMEOUT_SECONDS", "120"))
-    )
+    # -- JIRA --
+    jira_base_url: str
+    jira_api_token: str
+    jira_verify_ssl: bool = True
 
+    # -- LLM --
+    llm_api_key: str
+    llm_model: str
+    llm_base_url: str
+    llm_temperature: float = 0.3
+    llm_max_tokens: int = 4096
+    llm_timeout_seconds: int = 120
 
-@dataclass(frozen=True)
-class JiraEnvConfig:
-    """Jira connection settings read from environment variables.
+    # -- Paths --
+    general_logs_path: Path = BASE_DIR / "Logs" / "general.json"
+    error_logs_path: Path = BASE_DIR / "Logs" / "error.json"
+    source_mapping_path: Path = BASE_DIR / "Context" / "source-category.json"
+    system_prompt_path: Path = BASE_DIR / "Prompt" / "system_prompt.md"
+    output_dir: Path = BASE_DIR / "Output"
 
-    Environment variables
-    ---------------------
-    JIRA_BASE_URL : str
-        Base URL of your Jira instance (e.g. ``https://yourorg.atlassian.net``).
-    JIRA_EMAIL : str, optional
-        Account email — required for **Jira Cloud** basic-auth.
-    JIRA_API_TOKEN : str
-        API token (Cloud) or Personal Access Token (Server/DC).
-    JIRA_TIMEOUT_SECONDS : int, optional
-        HTTP request timeout (default ``30``).
-    """
-
-    base_url: str = field(
-        default_factory=lambda: os.environ.get("JIRA_BASE_URL", "")
-    )
-    email: str | None = field(
-        default_factory=lambda: os.environ.get("JIRA_EMAIL") or None
-    )
-    api_token: str | None = field(
-        default_factory=lambda: os.environ.get("JIRA_API_TOKEN") or None
-    )
-    timeout_seconds: int = field(
-        default_factory=lambda: int(os.environ.get("JIRA_TIMEOUT_SECONDS", "30"))
-    )
-    ca_bundle: str | None = field(
-        default_factory=lambda: os.environ.get("JIRA_CA_BUNDLE") or None
-    )
-    verify_ssl: bool = field(
-        default_factory=lambda: os.environ.get("JIRA_VERIFY_SSL", "true").lower()
-        not in ("false", "0", "no")
-    )
-
-    @property
-    def is_configured(self) -> bool:
-        """Return ``True`` if minimum credentials are present."""
-        return bool(self.base_url and self.api_token)
-
-
-@dataclass(frozen=True)
-class AppConfig:
-    """Top-level application configuration."""
-
-    paths: PathConfig = field(default_factory=PathConfig)
-    llm: LLMConfig = field(default_factory=LLMConfig)
-    jira: JiraEnvConfig = field(default_factory=JiraEnvConfig)
+    @classmethod
+    def from_env(cls) -> "Settings":
+        load_dotenv(BASE_DIR / ".env")
+        return cls(
+            jira_base_url=os.getenv("JIRA_BASE_URL", ""),
+            jira_api_token=os.getenv("JIRA_API_TOKEN", ""),
+            jira_verify_ssl=_to_bool(os.getenv("JIRA_VERIFY_SSL"), default=True),
+            llm_api_key=os.getenv("LLM_API_KEY", ""),
+            llm_model=os.getenv("LLM_MODEL", ""),
+            llm_base_url=os.getenv("LLM_BASE_URL", ""),
+            llm_temperature=float(os.getenv("LLM_TEMPERATURE", "0.3")),
+            llm_max_tokens=int(os.getenv("LLM_MAX_TOKENS", "4096")),
+            llm_timeout_seconds=int(os.getenv("LLM_TIMEOUT_SECONDS", "120")),
+        )

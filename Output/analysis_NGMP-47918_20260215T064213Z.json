@@ -1,0 +1,6 @@
+{
+  "error_message": "Root cause: DBDeadlock in inventory-db while locking row for SKU-XYZ-L (sql_state=40P01). Error propagation chain: inventory-db (DBDeadlock) -> inventory-service (HTTP 500) -> checkout-service (HTTP 502) -> api-gateway (HTTP 500). Persistent issue with 1 retry attempt failing with same error. Trace ID: t-5001, Order ID: 50001, User ID: 101, SKUs: SKU-ABC-M, SKU-XYZ-L. User was attempting to place an order with 2 items (subtotal: 1299 INR) when the checkout process failed due to inventory reservation failure. Related to JIRA NGMP-47918 (P2): \"Try now nba alert redirection leads to error\".",
+  "repository": "inventory-db",
+  "file_context": null,
+  "create_pr": true
+}
