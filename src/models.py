@@ -6,16 +6,13 @@ from pydantic import BaseModel, Field
 
 
 class LogEntry(BaseModel):
-    """Single structured log line from either the full or error-only sequence."""
+    """Single structured log line from the unified log payload."""
 
-    index: int
-    timestamp: str
-    level: str
-    source_category: str
     message: str
-    trace_id: str
-    span_id: str
-    extras: dict[str, Any] = Field(default_factory=dict)
+    level: str
+    timestamp: str
+    team: str
+    correlations: dict[str, str] = Field(default_factory=dict)
 
 
 class JiraContext(BaseModel):
@@ -26,7 +23,17 @@ class JiraContext(BaseModel):
     description: str | None = None
     priority: str | None = None
     status: str | None = None
+    created: str | None = None
     labels: list[str] = Field(default_factory=list)
+
+
+class LogRequest(BaseModel):
+    """Parameters sent to the log server when fetching logs."""
+
+    account_id: str
+    timestamp_start: str
+    timestamp_end: str
+    teams: list[str] = Field(default_factory=list)
 
 
 class AnalysisResult(BaseModel):
@@ -34,5 +41,6 @@ class AnalysisResult(BaseModel):
 
     error_message: str
     repository: str
+    final_error_log: str | None = None
     file_context: str | None = None
     create_pr: bool = True

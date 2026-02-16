@@ -33,9 +33,10 @@ class Settings(BaseModel):
     # -- Fix Service --
     fix_service_url: str = "http://localhost:8000"
 
+    # -- Log Server --
+    log_server_url: str = "http://localhost:8000"
+
     # -- Paths --
-    general_logs_path: Path = BASE_DIR / "Logs" / "general.json"
-    error_logs_path: Path = BASE_DIR / "Logs" / "error.json"
     source_mapping_path: Path = BASE_DIR / "Context" / "source-category.json"
     system_prompt_path: Path = BASE_DIR / "Prompt" / "system_prompt.md"
     output_dir: Path = BASE_DIR / "Output"
@@ -54,4 +55,5 @@ class Settings(BaseModel):
             llm_max_tokens=int(os.getenv("LLM_MAX_TOKENS", "4096")),
             llm_timeout_seconds=int(os.getenv("LLM_TIMEOUT_SECONDS", "120")),
             fix_service_url=os.getenv("FIX_SERVICE_URL", "http://localhost:8000"),
+            log_server_url=os.getenv("LOG_SERVER_URL", "http://localhost:8000"),
         )
