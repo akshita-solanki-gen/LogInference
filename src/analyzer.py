@@ -66,16 +66,15 @@ def run(
 
     1. Fetch JIRA ticket context, extract account ID and derive log timestamps
     2. Fetch logs from the log server using account ID and query params
-    3. Load source-category mapping
-    4. Build prompts
-    5. Call LLM
-    6. Parse and return structured result
+    3. Build prompts
+    4. Call LLM
+    5. Parse and return structured result
     """
     if settings is None:
         settings = Settings.from_env()
 
     # 1 -- Fetch JIRA context first to extract account ID and timestamps
-    logger.info("[Step 1/6] Fetching JIRA context for %s", jira_id)
+    logger.info("[Step 1/5] Fetching JIRA context for %s", jira_id)
     jira_context = fetch_jira_context(jira_id, settings)
 
     account_id = extract_account_id(jira_context.description)
@@ -94,7 +93,7 @@ def run(
         timestamp_end=timestamp_end,
         teams=[],
     )
-    logger.info("[Step 2/6] Fetching logs from server at %s", settings.log_server_url)
+    logger.info("[Step 2/5] Fetching logs from server at %s", settings.log_server_url)
     raw_payload = fetch_logs_from_server(settings.log_server_url, log_request)
     error_logs = extract_error_logs(raw_payload)
     correlations_found = extract_correlations(raw_payload)
@@ -102,23 +101,19 @@ def run(
     logger.info("Extracted %d error log entries, correlations: %s",
                 len(error_logs), list(correlations_found.keys()))
 
-    # 3 -- Load source mapping
-    logger.info("[Step 3/6] Loading source-category mapping")
-    source_mapping = load_source_mapping(settings.source_mapping_path)
-
-    # 4 -- Build prompts
-    logger.info("[Step 4/6] Building analysis prompts")
+    # 3 -- Build prompts (source mapping no longer needed)
+    logger.info("[Step 3/5] Building analysis prompts")
     system_prompt = build_system_prompt(settings.system_prompt_path)
     user_prompt = build_user_prompt(
-        error_logs, correlations_found, source_mapping, jira_context,
+        error_logs, correlations_found, jira_context,
     )
 
-    # 5 -- Call LLM
-    logger.info("[Step 5/6] Sending analysis request to LLM")
+    # 4 -- Call LLM
+    logger.info("[Step 4/5] Sending analysis request to LLM")
     raw_response = call_llm(system_prompt, user_prompt, settings)
 
-    # 6 -- Parse response
-    logger.info("[Step 6/6] Parsing LLM response")
+    # 5 -- Parse response
+    logger.info("[Step 5/5] Parsing LLM response")
     result = _parse_llm_response(raw_response)
 
     logger.info("Analysis complete. Root cause attributed to repository: %s", result.repository)

@@ -15,7 +15,6 @@ def build_system_prompt(prompt_path: Path) -> str:
 def build_user_prompt(
     error_logs: list[LogEntry],
     correlations_found: dict[str, Any],
-    source_mapping: dict[str, str],
     jira_context: JiraContext,
 ) -> str:
     """Assemble the user message that carries all analysis inputs."""
@@ -25,9 +24,6 @@ def build_user_prompt(
     sections = [
         "## JIRA Ticket",
         json.dumps(jira_context.model_dump(), indent=2),
-        "",
-        "## Source-Category-to-System Mapping",
-        json.dumps(source_mapping, indent=2),
         "",
         "## Error Log Sequence (ERROR-level only)",
         json.dumps(error_dicts, indent=2),
